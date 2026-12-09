@@ -6,6 +6,13 @@ function notFoundHandler(req, res) {
 }
 
 function errorHandler(err, req, res, _next) {
+  if (err && err.code === "ER_DUP_ENTRY") {
+    return res.status(409).json({
+      error: "DUPLICATE_EMAIL",
+      message: "Student o podanym adresie e-mail już istnieje."
+    });
+  }
+
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     return res.status(400).json({
       error: "INVALID_JSON",

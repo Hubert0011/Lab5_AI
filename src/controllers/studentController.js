@@ -50,8 +50,51 @@ async function getStudentCourses(req, res, next) {
   }
 }
 
+async function createStudent(req, res, next) {
+  try {
+    const created = await studentRepository.create(req.body);
+    const dto = toStudentDto(created);
+    res.status(201).location(`/api/students/${dto.id}`).json(dto);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateStudent(req, res, next) {
+  try {
+    const updated = await studentRepository.update(req.studentId, req.body);
+    if (!updated) {
+      return res.status(404).json({
+        error: "STUDENT_NOT_FOUND",
+        message: `Nie znaleziono studenta o ID=${req.studentId}.`
+      });
+    }
+    res.json(toStudentDto(updated));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function deleteStudent(req, res, next) {
+  try {
+    const deleted = await studentRepository.remove(req.studentId);
+    if (!deleted) {
+      return res.status(404).json({
+        error: "STUDENT_NOT_FOUND",
+        message: `Nie znaleziono studenta o ID=${req.studentId}.`
+      });
+    }
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getStudents,
   getStudentById,
-  getStudentCourses
+  getStudentCourses,
+  createStudent,
+  updateStudent,
+  deleteStudent
 };
