@@ -1,19 +1,18 @@
-const express = require("express");
-const studentController = require("../controllers/studentController");
+const router = require("express").Router();
+const controller = require("../controllers/studentController");
 const {
-  validateCreateStudent,
-  validateUpdateStudent,
-  validateIdParam
-} = require("../middlewares/validateStudent");
+  validate,
+  idRule,
+  studentRules,
+  studentPatchRules
+} = require("../middleware/validate");
 
-const router = express.Router();
-
-router.get("/", studentController.getStudents);
-router.get("/:id", validateIdParam, studentController.getStudentById);
-router.get("/:id/courses", validateIdParam, studentController.getStudentCourses);
-router.post("/", validateCreateStudent, studentController.createStudent);
-router.put("/:id", validateIdParam, validateUpdateStudent, studentController.updateStudent);
-router.patch("/:id", validateIdParam, validateUpdateStudent, studentController.updateStudent);
-router.delete("/:id", validateIdParam, studentController.deleteStudent);
+router.get("/", controller.getAll);
+router.get("/:id", idRule, validate, controller.getById);
+router.get("/:id/courses", idRule, validate, controller.getCourses);
+router.post("/", studentRules, validate, controller.create);
+router.put("/:id", idRule, studentRules, validate, controller.update);
+router.patch("/:id", idRule, studentPatchRules, validate, controller.patch);
+router.delete("/:id", idRule, validate, controller.remove);
 
 module.exports = router;

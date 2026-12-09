@@ -1,88 +1,111 @@
 const studentRepository = require("../repositories/mysql/studentRepository");
 const enrollmentRepository = require("../repositories/mysql/enrollmentRepository");
-const { toStudentDto } = require("../mappers/studentMapper");
+const { toStudent } = require("../mappers/studentMapper");
+const ApiError = require("../errors/ApiError");
 
-async function getStudents(req, res, next) {
+function parseListQuery(query) {
+  const page = Math.max(Number(query.page) || 1, 1);
+  const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 50);
+  const sortBy = typeof query.sort === "string" ? query.sort : undefined;
+  const order = query.order === "desc" ? "desc" : "asc";
+  const city = typeof query.city === "string" ? query.city.trim() : undefined;
+  const fieldOfStudy =
+    typeof query.fieldOfStudy === "string" ? query.fieldOfStudy.trim() : undefined;
+
+  return { page, limit, sortBy, order, city, fieldOfStudy };
+}
+
+async function getAll(req, res, next) {
   try {
-    const result = await studentRepository.findAll(req.query);
+    const query = parseListQuery(req.query);
+    const { items, total } = await studentRepository.findAll(query);
+    const pages = Math.ceil(total / query.limit);
+
     res.json({
-      items: result.items.map(toStudentDto),
-      total: result.total,
-      page: result.page,
-      limit: result.limit
+      items: items.map(toStudent),
+      page: query.page,
+      limit: query.limit,
+      total,
+      pages
     });
   } catch (err) {
     next(err);
   }
 }
 
-async function getStudentById(req, res, next) {
+async function getById(req, res, next) {
   try {
-    const student = await studentRepository.findById(req.studentId);
-    if (!student) {
-      return res.status(404).json({
-        error: "STUDENT_NOT_FOUND",
-        message: `Nie znaleziono studenta o ID=${req.studentId}.`
-      });
+    const row = await studentRepository.findById(req.params.id);
+    if (!row) {
+      throw new ApiError(404, "Not Found", "Student o podanym identyfikatorze nie istnieje.");
     }
-    res.json(toStudentDto(student));
+    res.json(toStudent(row));
   } catch (err) {
     next(err);
   }
 }
 
-async function getStudentCourses(req, res, next) {
+async function getCourses(req, res, next) {
   try {
-    const student = await studentRepository.findById(req.studentId);
-    if (!student) {
-      return res.status(404).json({
-        error: "STUDENT_NOT_FOUND",
-        message: `Nie znaleziono studenta o ID=${req.studentId}.`
-      });
+    const row = await studentRepository.findById(req.params.id);
+    if (!row) {
+      throw new ApiError(404, "Not Found", "Student o podanym identyfikatorze nie istnieje.");
     }
-    const courses = await enrollmentRepository.findCoursesByStudent(req.studentId);
-    res.json({
-      student: toStudentDto(student),
-      courses
-    });
+    const courses = await enrollmentRepository.findCoursesByStudent(req.params.id);
+    res.json(courses);
   } catch (err) {
     next(err);
   }
 }
 
-async function createStudent(req, res, next) {
+async function create(req, res, next) {
   try {
-    const created = await studentRepository.create(req.body);
-    const dto = toStudentDto(created);
-    res.status(201).location(`/api/students/${dto.id}`).json(dto);
+    const row = await studentRepository.create(req.body);
+    const student = toStudent(row);
+    res.status(201).location(`/api/v1/students/${student.id}`).json(student);
   } catch (err) {
     next(err);
   }
 }
 
-async function updateStudent(req, res, next) {
+async function update(req, res, next) {
   try {
-    const updated = await studentRepository.update(req.studentId, req.body);
+    const updated = await studentRepository.update(req.params.id, req.body);
     if (!updated) {
-      return res.status(404).json({
-        error: "STUDENT_NOT_FOUND",
-        message: `Nie znaleziono studenta o ID=${req.studentId}.`
-      });
+      throw new ApiError(404, "Not Found", "Student o podanym identyfikatorze nie istnieje.");
     }
-    res.json(toStudentDto(updated));
+    const row = await studentRepository.findById(req.params.id);
+    res.json(toStudent(row));
   } catch (err) {
     next(err);
   }
 }
 
-async function deleteStudent(req, res, next) {
+async function patch(req, res, next) {
   try {
-    const deleted = await studentRepository.remove(req.studentId);
+    const allowed = ["fullName", "email", "city", "fieldOfStudy", "year", "active"];
+    const hasValidField = Object.keys(req.body).some((key) => allowed.includes(key));
+
+    if (!hasValidField) {
+      throw new ApiError(400, "Bad Request", "Żądanie PATCH musi zawierać co najmniej jedno dozwolone pole.");
+    }
+
+    const updated = await studentRepository.updatePartial(req.params.id, req.body);
+    if (!updated) {
+      throw new ApiError(404, "Not Found", "Student o podanym identyfikatorze nie istnieje.");
+    }
+    const row = await studentRepository.findById(req.params.id);
+    res.json(toStudent(row));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function remove(req, res, next) {
+  try {
+    const deleted = await studentRepository.remove(req.params.id);
     if (!deleted) {
-      return res.status(404).json({
-        error: "STUDENT_NOT_FOUND",
-        message: `Nie znaleziono studenta o ID=${req.studentId}.`
-      });
+      throw new ApiError(404, "Not Found", "Student o podanym identyfikatorze nie istnieje.");
     }
     res.status(204).send();
   } catch (err) {
@@ -91,10 +114,11 @@ async function deleteStudent(req, res, next) {
 }
 
 module.exports = {
-  getStudents,
-  getStudentById,
-  getStudentCourses,
-  createStudent,
-  updateStudent,
-  deleteStudent
+  getAll,
+  getById,
+  getCourses,
+  create,
+  update,
+  patch,
+  remove
 };
