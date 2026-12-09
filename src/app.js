@@ -1,11 +1,19 @@
-const express = require("express")
-const studentRoutes = require("./routes/studentRoutes")
-const errorHandler = require("./middleware/errorHandler")
-const app = express()
-app.use(express.json())
-const v1 = express.Router()
-v1.use("/students", studentRoutes)
-app.use("/api/v1", v1)
-app.use((req, res) => res.status(404).json({ error: "Not found" }))
-app.use(errorHandler)
-module.exports = app
+const express = require("express");
+const cors = require("cors");
+const pool = require("./db/mysql");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.get("/api/health", async (_req, res, next) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok", database: "connected" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+module.exports = app;
