@@ -1,0 +1,69 @@
+{
+  "populated": [
+    {
+      "student": "Jan Szymański",
+      "email": "student1@pollub.edu.pl",
+      "course": "Bazy danych",
+      "ects": 6,
+      "grade": 5
+    },
+    {
+      "student": "Katarzyna Wójcik",
+      "email": "student2@pollub.edu.pl",
+      "course": "Aplikacje internetowe",
+      "ects": 5,
+      "grade": 3.5
+    },
+    {
+      "student": "Piotr Kowalski",
+      "email": "student3@pollub.edu.pl",
+      "course": "Aplikacje internetowe",
+      "ects": 5,
+      "grade": 4
+    },
+    {
+      "student": "Piotr Kowalski",
+      "email": "student3@pollub.edu.pl",
+      "course": "Interakcja człowiek-komputer",
+      "ects": 4,
+      "grade": "Brak oceny"
+    },
+    {
+      "student": "Michał Zieliński",
+      "email": "student4@pollub.edu.pl",
+      "course": "Bazy danych",
+      "ects": 6,
+      "grade": 3
+    },
+    {
+      "student": "Jan Szymański",
+      "email": "student1@pollub.edu.pl",
+      "course": "Aplikacje internetowe",
+      "ects": 5,
+      "grade": 4.5
+    }
+  ],
+  "aggregation": [
+    {
+      "enrollmentsCount": 3,
+      "courseId": "6b1039d1125ffd0308bf510d",
+      "courseName": "Aplikacje internetowe",
+      "ects": 5,
+      "averageGrade": 4
+    },
+    {
+      "enrollmentsCount": 2,
+      "courseId": "6b1039d1125ffd0308bf510e",
+      "courseName": "Bazy danych",
+      "ects": 6,
+      "averageGrade": 4
+    },
+    {
+      "enrollmentsCount": 1,
+      "courseId": "6b1039d1125ffd0308bf510f",
+      "courseName": "Interakcja człowiek-komputer",
+      "ects": 4,
+      "averageGrade": null
+    }
+  ]
+}
