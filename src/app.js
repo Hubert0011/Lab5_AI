@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const pool = require("./db/mysql");
+const studentRoutes = require("./routes/studentRoutes");
+const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
 
 const app = express();
 
@@ -15,5 +17,10 @@ app.get("/api/health", async (_req, res, next) => {
     next(err);
   }
 });
+
+app.use("/api/students", studentRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;
