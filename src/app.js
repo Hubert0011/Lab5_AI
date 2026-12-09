@@ -9,6 +9,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use(cors({ origin: "http://localhost:5173" }));
+app.use(express.json());
+
 const v1 = express.Router();
 v1.use("/students", studentRoutes);
 app.use("/api/v1", v1);
